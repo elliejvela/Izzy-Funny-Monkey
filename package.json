@@ -16,9 +16,11 @@
   "author": "Shay DeWael",
   "license": "MIT",
   "dependencies": {
+    "@vercel/blob": "^3.0.1",
     "discord-interactions": "^4.0.0",
     "dotenv": "^16.0.3",
-    "express": "^4.18.2"
+    "express": "^4.18.2",
+    "next": "^16.5.3"
   },
   "devDependencies": {
     "nodemon": "^3.0.0"

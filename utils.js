@@ -1,6 +1,8 @@
 import 'dotenv/config';
-import * as fs from 'node:fs/promises';
-
+import {put, get} from '@vercel/blob'
+import { json } from 'express';
+// import { NextResponse } from 'next/server';
+ 
 const myStorageFile = "myStupidStorage.json"
 
 export async function DiscordRequest(endpoint, options) {
@@ -52,21 +54,38 @@ export function capitalize(str) {
 // return stored data as an object
 export async function myStorageRead() {
   try {
-    const raw_data = await fs.readFile(myStorageFile);
-    const jsonString = Buffer.from(raw_data).toString('utf8')
-    return JSON.parse(jsonString)
+    const raw_data = await get(myStorageFile, { access: 'private' });
+    if (raw_data?.statusCode !== 200) {
+      // if blob not found, create a new empty blob
+      return myStorageWrite({});
+    }
+    const chunks = [];
+    for await (const chunk of raw_data.stream) {
+        chunks.push(chunk);
+    }
+    const jsonString = Buffer.from(chunks).toString('utf8');
+    return JSON.parse(jsonString);
+
   } catch (err) {
     console.log(err)
     console.error("Error reading from storage");
-    return myStorageWrite({})
+    return undefined;
   }
 };
 
 // overwrite the entire contents of stored data
 export async function myStorageWrite(data) {
   try {
+
     if (data) data = JSON.stringify(data)
-    return fs.writeFile(myStorageFile, data);
+
+    const blob = await put(myStorageFile, data, {
+    access: 'private' /* or 'public' */,
+    allowOverwrite: true
+  });
+
+  return Response.json(blob);
+
   } catch (err) {
     console.log(err)
     console.error("Error writing to storage");

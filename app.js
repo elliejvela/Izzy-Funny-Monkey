@@ -7,7 +7,6 @@ import {
   MessageComponentTypes,
   verifyKeyMiddleware,
   verifyWebhookEventMiddleware,
-  WebhookType
 } from 'discord-interactions';
 import {myStorageRead, myStorageWrite, DiscordRequest } from './utils.js';
 
