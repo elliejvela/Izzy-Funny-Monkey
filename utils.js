@@ -64,6 +64,7 @@ export async function myStorageRead() {
         chunks.push(chunk);
     }
     const jsonString = Buffer.from(chunks).toString('utf8');
+    if (jsonString === '\0') return {};
     return JSON.parse(jsonString);
 
   } catch (err) {

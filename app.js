@@ -23,6 +23,35 @@ let stored_data = await myStorageRead();
 // save this timeout length in ms
 const TIMEOUT_LEN = 3 * 60 * 1000;
 
+// Used to toggle local development mode i.e. forwarding requests to local dev environment
+let devmodelocal = false;
+
+// handler for rendering the site homepage
+function homepage(req, res) {
+  if (req.method === 'POST') console.log(req);
+  const res_body = `
+    <div>
+      <h1>Welcome! To Izzy's Funny Monkey</h1>
+      <img src="public/funny-moneky.jpg" alt="Monkey Stuffie" width="500" height="600"/> 
+      <h2>Developer Dashboard</h2>
+      <h3>(If you're not Izzy you probably don't wanna touch these settings)</h3>
+      <form action='/' method='POST'>
+        <input type="checkbox" id="devmodelocal" name="devmodelocal" value="true" ${devmodelocal ? 'checked' : ''}/>
+        <label for="devmodelocal">Enable local development mode?</label><br/>
+        <p>(For testing purposes: this will reroute requests from the server to the local dev environment)</p><br/>
+        <input type="submit" value="Submit"/>
+      </form>
+      ${req.method === 'POST' && `<i>Form Submission Received at ${Date.now().toDateString()}</i>`}
+    </div>  
+  `
+  return res.send(res_body)
+} 
+
+
+// specify options for local development config 
+app.get('/', homepage);
+app.post('/', homepage)
+
 /**
  * Webhook events endpoint
  * Uses verifyWebhookEventMiddleware to handle verification requests
