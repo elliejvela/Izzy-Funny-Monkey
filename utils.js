@@ -13,7 +13,7 @@ export async function DiscordRequest(endpoint, options) {
   let url;
   if(process.env.RECEIVE_DISCORD_REQ_FLAG === "true") {
     url = process.env.RECEIVE_DISCORD_REQ_URL + endpoint;
-    console.log('sending request to test listener');
+    console.log('sending request to test listener at: ' + url);
   } else {
     console.log('sending request to discord');
     url = "https://discord.com/api/v10/" + endpoint;
@@ -37,6 +37,7 @@ export async function DiscordRequest(endpoint, options) {
     throw new Error(JSON.stringify(data));
   }
   // return original response
+  console.log(res);
   return res;
 }
 
