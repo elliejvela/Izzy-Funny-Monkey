@@ -1,7 +1,5 @@
 import 'dotenv/config';
 import express from 'express';
-import bodyParser from 'body-parser';
-import proxy from 'express-http-proxy';
 import {
   InteractionResponseFlags,
   InteractionResponseType,
@@ -34,7 +32,6 @@ function homepage(req, res) {
     <h2>Developer Dashboard</h2>
     <h3>(If you're not Izzy you probably don't wanna touch these settings)</h3>
     <br/>
-    ${useProxy ? '<p>This deployment is forwarding requests to the local development server</p>' : ''}
   `
   return res.send(res_body)
 } 
