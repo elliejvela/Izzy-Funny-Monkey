@@ -22,7 +22,7 @@ export async function DiscordRequest(endpoint, options) {
     ...options
   });
   // throw API errors
-  if (!res.ok) {
+  if (!res.ok) { 
     const data = await res.json();
     console.log(res.status);
     throw new Error(JSON.stringify(data));
@@ -57,15 +57,17 @@ export function capitalize(str) {
 export async function myStorageRead() {
   try {
     const raw_data = await get(myStorageFile, { access: 'private' });
+    console.log(raw_data)
     if (raw_data?.statusCode !== 200) {
       // if blob not found, create a new empty blob
+      console.log("blob not found, returning empty data obj")
       return myStorageWrite({});
     }
     const chunks = [];
     for await (const chunk of raw_data.stream) {
         chunks.push(chunk);
     }
-    const jsonString = Buffer.from(chunks).toString('utf8');
+    const jsonString = Buffer.concat(chunks).toString('utf8');
     if (jsonString === '\0') return {};
     return JSON.parse(jsonString);
 
@@ -87,7 +89,8 @@ export async function myStorageWrite(data) {
     allowOverwrite: true
   });
 
-  return Response.json(blob);
+  const res = Response.json(blob)
+  return res;
 
   } catch (err) {
     console.log(err)
