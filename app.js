@@ -30,8 +30,8 @@ let stored_data = await myStorageRead();
 let devmodelocal = false;
 app.use(proxy(process.env.LOCAL_DEV_URL, {
   filter: function(req, res) {
-    if (devmodelocal) console.log(req)
-    return devmodelocal;
+    if (devmodelocal) console.log(req);
+    return devmodelocal && !req.headers['x-forwarded-for'];
   }
 }))
 
