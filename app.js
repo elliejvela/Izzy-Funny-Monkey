@@ -87,23 +87,38 @@ app.post('/interactions', verifyKeyMiddleware(process.env.PUBLIC_KEY), async fun
   if (type === InteractionType.APPLICATION_COMMAND) {
     const { name } = data;
 
+    if (name === 'test') {
+      return res.send({
+          type: InteractionResponseType.CHANNEL_MESSAGE_WITH_SOURCE,
+          data: {
+            flags: InteractionResponseFlags.IS_COMPONENTS_V2,
+            components: [
+              {
+                type: MessageComponentTypes.TEXT_DISPLAY,
+                content: `Hello World!`
+              }
+            ]
+          },
+        });
+    }
+
     // enter the pfp flow
     if (name === 'pfp') {
       
       // send error message if guild does not exist in database
       if (!stored_data[guild_id]) {
         return res.send({
-            type: InteractionResponseType.CHANNEL_MESSAGE_WITH_SOURCE,
-            data: {
-              flags: InteractionResponseFlags.IS_COMPONENTS_V2,
-              components: [
-                {
-                  type: MessageComponentTypes.TEXT_DISPLAY,
-                  content: `ERROR: Problem accessing application database. Please try again later. Contact Izzy if this issue persists.`
-                }
-              ]
-            },
-          });
+          type: InteractionResponseType.CHANNEL_MESSAGE_WITH_SOURCE,
+          data: {
+            flags: InteractionResponseFlags.IS_COMPONENTS_V2,
+            components: [
+              {
+                type: MessageComponentTypes.TEXT_DISPLAY,
+                content: `ERROR: Problem accessing application database. Please try again later. Contact Izzy if this issue persists.`
+              }
+            ]
+          },
+        });
       }
 
       let pfp_channel = stored_data[guild_id].pfp_channel;
