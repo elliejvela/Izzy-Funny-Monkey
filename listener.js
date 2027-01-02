@@ -4,7 +4,7 @@ const PORT = process.env.PORT || 3000;
 
 const app = express();
 
-app.use(
+app.all(/.*/,
     (req, res) => {
         console.log(req);
         res.status(200).json({body: 'Hello World!'});
