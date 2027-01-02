@@ -84,6 +84,12 @@ const PFP_COMMAND = {
   contexts: [0]
 }
 
+const TEST_COMMAND = {
+  name: "test",
+  description: "tests that the bot is properly communicating with discord",
+  type: 1
+}
+
 const ALL_COMMANDS = [PFP_COMMAND];
 
 InstallGlobalCommands(process.env.APP_ID, ALL_COMMANDS);
