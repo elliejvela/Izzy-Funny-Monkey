@@ -11,9 +11,11 @@ export function currentDateString() {
 export async function DiscordRequest(endpoint, options) {
   // append endpoint to root API URL
   let url;
-  if(process.env.RECEIVE_DISCORD_REQUESTS_FLAG === "true") {
-    url = RECEIVE_DISCORD_REQUESTS_URL + endpoint;
+  if(process.env.RECEIVE_DISCORD_REQ_FLAG === "true") {
+    url = process.env.RECEIVE_DISCORD_REQ_URL + endpoint;
+    console.log('sending request to test listener');
   } else {
+    console.log('sending request to discord');
     url = "https://discord.com/api/v10/" + endpoint;
   }
 
