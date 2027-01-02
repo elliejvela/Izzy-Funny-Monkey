@@ -171,7 +171,7 @@ app.post('/interactions', verifyKeyMiddleware(process.env.PUBLIC_KEY), async fun
       }
 
       if (subcommand.name === 'roll') {
-
+        console.log('begin process roll command')
         // if no pfp channel has been set, send an error message to the user)
         if(!pfp_channel) {
           return sendBotErr(res, `ERROR: No PFP channel has been set. Try setting one with /pfp set-channel.`)
@@ -186,6 +186,7 @@ app.post('/interactions', verifyKeyMiddleware(process.env.PUBLIC_KEY), async fun
           )
         }
 
+        console.log('send initial ack')
         // send an initial ack before starting a lengthy operation
         let defer_message_response;
         try {
@@ -211,6 +212,7 @@ app.post('/interactions', verifyKeyMiddleware(process.env.PUBLIC_KEY), async fun
         const query_string = `channel_id=${pfp_channel}&limit=1&has=image`; 
         const query_URI = `guilds/${guild_id}/messages/search?${query_string}`
         let query1;
+        console.log('begin query 1')
         try {
           query1 = await (await DiscordRequest(query_URI, {method: "GET"})).json();
         } catch (err) {
@@ -222,6 +224,7 @@ app.post('/interactions', verifyKeyMiddleware(process.env.PUBLIC_KEY), async fun
         // pick a random message
         const rand_index = Math.floor(Math.random() * query1.total_results);
         let query2;
+        console.log('begin query 2')
         try {
           query2 = await (await DiscordRequest(`${query_URI}&offset=${rand_index}`, {method: "GET"})).json()
         } catch (err) {
@@ -232,7 +235,7 @@ app.post('/interactions', verifyKeyMiddleware(process.env.PUBLIC_KEY), async fun
         // select a random image from those attached to the image
         const chosen_message = query2.messages[0][0];
         const chosen_attachment = chosen_message.attachments[Math.floor(Math.random() * chosen_message.attachments.length)]
-        
+        console.log('begin patch deferral')
         // Patch deferred message
         try {
           await DiscordRequest(`/webhooks/${process.env.APP_ID}/${interaction_token}/messages/@original`, {
