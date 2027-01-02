@@ -27,13 +27,12 @@ const TIMEOUT_LEN = 3 * 60 * 1000;
 let stored_data = await myStorageRead();
 
 // Used to toggle local development mode i.e. forwarding requests to local dev environment
-let devmodelocal = false;
-app.use(proxy(process.env.LOCAL_DEV_URL, {
-  filter: function(req, res) {
-    if (devmodelocal) console.log(req);
-    return devmodelocal && !req.headers['x-forwarded-for'];
-  }
-}))
+// let devmodelocal = false;
+const useProxy = (process.env.USE_PROXY === 'true')
+if (useProxy){
+  app.use(proxy(process.env.LOCAL_DEV_URL));
+}
+
 
 
 // mount bodyParser middleware to the '/' route to parse html form inputs
@@ -48,18 +47,7 @@ function homepage(req, res) {
     <h2>Developer Dashboard</h2>
     <h3>(If you're not Izzy you probably don't wanna touch these settings)</h3>
     <br/>
-    <strong>Enable local development mode?</strong><br/>
-    <p>(For testing purposes: this will reroute requests from the server to the local dev environment)</p><br/>
-    <form name="config" id='config' action='/' method='POST'>
-      <label name='devmode-label' for="devmode">Development Mode: </label>
-      <select name="devmode" id="devmode" required>
-        <option value="local" ${devmodelocal ? 'selected' : ''}>Local</option>
-        <option value="deployed" ${!devmodelocal ? 'selected' : ''}>Deployed</option>
-      </select>
-      <input name="submit" type="submit" value="Submit"/>
-    </form>
-    ${req.method === 'POST' ? `<i>Form Submission Received at ${currentDateString()}</i>` : ''}
-    ${devmodelocal ? '<p>devmode is now set to local. Refresh for this change to take effect</p>' : ''}
+    ${useProxy ? '<p>This deployment is forwarding requests to the local development server</p>' : ''}
   `
   return res.send(res_body)
 } 
