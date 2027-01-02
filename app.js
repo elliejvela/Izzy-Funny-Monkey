@@ -39,15 +39,7 @@ function homepage(req, res) {
 
 // endpoints for web config dashboard
 app.get('/', homepage);
-app.post('/', 
-  (req, res, next) => {
-    if (!req.body) return res.sendStatus(400); 
-    if (req.body.devmode === 'local') devmodelocal = true;
-    else if (req.body.devmode === 'deployed') devmodelocal = false;
-    else return res.sendStatus(400); 
-    next()
-  },
-  homepage)
+app.post('/', homepage)
 
 /**
  * Webhook events endpoint

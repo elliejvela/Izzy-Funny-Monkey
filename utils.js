@@ -57,7 +57,6 @@ export function capitalize(str) {
 export async function myStorageRead() {
   try {
     const raw_data = await get(myStorageFile, { access: 'private' });
-    console.log(raw_data)
     if (raw_data?.statusCode !== 200) {
       // if blob not found, create a new empty blob
       console.log("blob not found, returning empty data obj")
