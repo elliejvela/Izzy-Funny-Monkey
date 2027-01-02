@@ -1,10 +1,8 @@
 import 'dotenv/config';
 import express from 'express';
 import {
-  InteractionResponseFlags,
   InteractionResponseType,
   InteractionType,
-  MessageComponentTypes,
   verifyKeyMiddleware,
   verifyWebhookEventMiddleware,
 } from 'discord-interactions';
@@ -177,13 +175,15 @@ app.post('/interactions', verifyKeyMiddleware(process.env.PUBLIC_KEY), async fun
           return sendBotErr(res, `ERROR: No PFP channel has been set. Try setting one with /pfp set-channel.`)
         }
         
-        // check if the timeout period has passed
-        const timeout_end = stored_data[guild_id].timeout[usr_id]
-        const timeout_remaining = timeout_end && (timeout_end - Date.now())
-        if (timeout_remaining > 0){
-          return sendBotErr(res, 
-            `ERROR: You may only roll a pfp once every 3 minutes. ${Math.floor(timeout_remaining / 60000)}m ${Math.floor(timeout_remaining / 1000) % 60}s Remaining`
-          )
+        if(process.env.TIMEOUT_ENDABLED === 'true'){
+          // check if the timeout period has passed
+          const timeout_end = stored_data[guild_id].timeout[usr_id]
+          const timeout_remaining = timeout_end && (timeout_end - Date.now())
+          if (timeout_remaining > 0){
+            return sendBotErr(res, 
+              `ERROR: You may only roll a pfp once every 3 minutes. ${Math.floor(timeout_remaining / 60000)}m ${Math.floor(timeout_remaining / 1000) % 60}s Remaining`
+            )
+          }
         }
 
         console.log('send initial ack')
