@@ -10,7 +10,13 @@ export function currentDateString() {
 
 export async function DiscordRequest(endpoint, options) {
   // append endpoint to root API URL
-  const url = 'https://discord.com/api/v10/' + endpoint;
+  let url;
+  if(process.env.RECEIVE_DISCORD_REQUESTS_FLAG === "true") {
+    url = RECEIVE_DISCORD_REQUESTS_URL + endpoint;
+  } else {
+    url = "https://discord.com/api/v10/" + endpoint;
+  }
+
   // Stringify payloads
   if (options.body) options.body = JSON.stringify(options.body);
   // Use fetch to make requests
