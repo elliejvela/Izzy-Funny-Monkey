@@ -218,7 +218,6 @@ app.post('/interactions', verifyKeyMiddleware(process.env.PUBLIC_KEY), async fun
         } catch (err) {
           console.log(err)
           console.error('Error retrieving pfp channel data')
-          return sendBotErr(res, 'ERROR: Problem retrieving pfp channel data.')
         }
 
         // pick a random message
@@ -230,7 +229,6 @@ app.post('/interactions', verifyKeyMiddleware(process.env.PUBLIC_KEY), async fun
         } catch (err) {
           console.log(err)
           console.error("Error requesting message from pfp channel")
-          return sendBotErr(res, 'ERROR: Problem selecting image from pfp channel')
         }
         // select a random image from those attached to the image
         const chosen_message = query2.messages[0][0];
@@ -250,7 +248,6 @@ app.post('/interactions', verifyKeyMiddleware(process.env.PUBLIC_KEY), async fun
         } catch (err) {
           console.log(err)
           console.error("Error patching deferred message", err)
-          return sendBotErr(res, "ERROR: problem patching deferral.")
         }
         return;
       }
