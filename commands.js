@@ -87,7 +87,9 @@ const PFP_COMMAND = {
 const TEST_COMMAND = {
   name: "test",
   description: "tests that the bot is properly communicating with discord",
-  type: 1
+  type: 1,
+   integration_types: [0],
+  contexts: [0]
 }
 
 const ALL_COMMANDS = [PFP_COMMAND, TEST_COMMAND];
