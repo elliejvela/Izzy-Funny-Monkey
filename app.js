@@ -1,7 +1,5 @@
 import 'dotenv/config';
 import express from 'express';
-import bodyParser from 'body-parser';
-import proxy from 'express-http-proxy';
 import {
   InteractionResponseFlags,
   InteractionResponseType,
@@ -26,19 +24,6 @@ const TIMEOUT_LEN = 3 * 60 * 1000;
 // if no pfp_channel has been stored then pfp_channel will be undefined.
 let stored_data = await myStorageRead();
 
-// Used to toggle local development mode i.e. forwarding requests to local dev environment
-// let devmodelocal = false;
-const useProxy = (process.env.USE_PROXY === 'true')
-if (useProxy){
-  app.use(proxy(process.env.LOCAL_DEV_URL));
-}
-
-
-
-// mount bodyParser middleware to the '/' route to parse html form inputs
-app.use('/', bodyParser.urlencoded({extended : true}));
-app.use('/', bodyParser.json());
-
 
 // handler for rendering the site homepage
 function homepage(req, res) {
@@ -47,7 +32,6 @@ function homepage(req, res) {
     <h2>Developer Dashboard</h2>
     <h3>(If you're not Izzy you probably don't wanna touch these settings)</h3>
     <br/>
-    ${useProxy ? '<p>This deployment is forwarding requests to the local development server</p>' : ''}
   `
   return res.send(res_body)
 } 
@@ -55,15 +39,7 @@ function homepage(req, res) {
 
 // endpoints for web config dashboard
 app.get('/', homepage);
-app.post('/', 
-  (req, res, next) => {
-    if (!req.body) return res.sendStatus(400); 
-    if (req.body.devmode === 'local') devmodelocal = true;
-    else if (req.body.devmode === 'deployed') devmodelocal = false;
-    else return res.sendStatus(400); 
-    next()
-  },
-  homepage)
+app.post('/', homepage)
 
 /**
  * Webhook events endpoint
@@ -96,7 +72,6 @@ app.post('/interactions', verifyKeyMiddleware(process.env.PUBLIC_KEY), async fun
   // Interaction id, type and data
   const {type, data, guild_id, member} = req.body;
   const usr_id = member.user.id
-  let pfp_channel = stored_data[guild_id].pfp_channel;
 
   /**
    * Handle verification requests
@@ -114,6 +89,24 @@ app.post('/interactions', verifyKeyMiddleware(process.env.PUBLIC_KEY), async fun
 
     // enter the pfp flow
     if (name === 'pfp') {
+      
+      // send error message if guild does not exist in database
+      if (!stored_data[guild_id]) {
+        return res.send({
+            type: InteractionResponseType.CHANNEL_MESSAGE_WITH_SOURCE,
+            data: {
+              flags: InteractionResponseFlags.IS_COMPONENTS_V2,
+              components: [
+                {
+                  type: MessageComponentTypes.TEXT_DISPLAY,
+                  content: `ERROR: Problem accessing application database. Please try again later. Contact Izzy if this issue persists.`
+                }
+              ]
+            },
+          });
+      }
+
+      let pfp_channel = stored_data[guild_id].pfp_channel;
       const subcommand = data.options[0];
 
       if (subcommand.name === 'set-channel') {
