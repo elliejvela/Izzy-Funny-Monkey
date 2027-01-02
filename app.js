@@ -174,7 +174,7 @@ app.post('/interactions', verifyKeyMiddleware(process.env.PUBLIC_KEY), async fun
 
         // if no pfp channel has been set, send an error message to the user)
         if(!pfp_channel) {
-          return sendBotErr(res,  `ERROR: No PFP channel has been set. Try setting one with /pfp set-channel.`)
+          return sendBotErr(res, `ERROR: No PFP channel has been set. Try setting one with /pfp set-channel.`)
         }
         
         // check if the timeout period has passed
@@ -195,7 +195,8 @@ app.post('/interactions', verifyKeyMiddleware(process.env.PUBLIC_KEY), async fun
             }).json()
           )
         } catch (err) {
-          console.error('Error sending message:', err);
+          console.log(err)
+          console.error('Error sending message:');
         }
         // get the token for our deferred message so we can follow-up later
         const interaction_token = defer_message_response.req.body.token  
@@ -224,7 +225,9 @@ app.post('/interactions', verifyKeyMiddleware(process.env.PUBLIC_KEY), async fun
         try {
           query2 = await (await DiscordRequest(`${query_URI}&offset=${rand_index}`, {method: "GET"})).json()
         } catch (err) {
+          console.log(err)
           console.error("Error requesting message from pfp channel")
+          return sendBotErr(res, 'ERROR: Problem selecting image from pfp channel')
         }
         // select a random image from those attached to the image
         const chosen_message = query2.messages[0][0];
@@ -242,6 +245,7 @@ app.post('/interactions', verifyKeyMiddleware(process.env.PUBLIC_KEY), async fun
           stored_data[guild_id].timeout[usr_id] = Date.now() + TIMEOUT_LEN
           myStorageWrite(stored_data);
         } catch (err) {
+          console.log(err)
           console.error("Error patching deferred message", err)
           return sendBotErr(res, "ERROR: problem patching deferral.")
         }
