@@ -1,5 +1,7 @@
 import 'dotenv/config';
 import express from 'express';
+import bodyParser from 'body-parser';
+import proxy from 'express-http-proxy';
 import {
   InteractionResponseFlags,
   InteractionResponseType,
@@ -8,49 +10,72 @@ import {
   verifyKeyMiddleware,
   verifyWebhookEventMiddleware,
 } from 'discord-interactions';
-import {myStorageRead, myStorageWrite, DiscordRequest } from './utils.js';
+import {myStorageRead, myStorageWrite, DiscordRequest, currentDateString } from './utils.js';
 
 // Create an express app
 const app = express();
+
 // Get port, or default to 3000
 const PORT = process.env.PORT || 3000;
-
-// attempt to load the pfp channel from storage
-// if no pfp_channel has been stored then pfp_channel will be undefined.
-let stored_data = await myStorageRead();
 
 // to prevent spam, limit users to rolling a new pfp only once every 3 minutes 
 // save this timeout length in ms
 const TIMEOUT_LEN = 3 * 60 * 1000;
 
+// attempt to load the pfp channel from storage
+// if no pfp_channel has been stored then pfp_channel will be undefined.
+let stored_data = await myStorageRead();
+
 // Used to toggle local development mode i.e. forwarding requests to local dev environment
 let devmodelocal = false;
+app.use(proxy(process.env.LOCAL_DEV_URL, {
+  filter: function(req, res) {
+    if (devmodelocal) console.log(req)
+    return devmodelocal;
+  }
+}))
+
+
+// mount bodyParser middleware to the '/' route to parse html form inputs
+app.use('/', bodyParser.urlencoded({extended : true}));
+app.use('/', bodyParser.json());
+
 
 // handler for rendering the site homepage
 function homepage(req, res) {
-  if (req.method === 'POST') console.log(req);
   const res_body = `
-    <div>
-      <h1>Welcome! To Izzy's Funny Monkey</h1>
-      <img src="public/funny-moneky.jpg" alt="Monkey Stuffie" width="500" height="600"/> 
-      <h2>Developer Dashboard</h2>
-      <h3>(If you're not Izzy you probably don't wanna touch these settings)</h3>
-      <form action='/' method='POST'>
-        <input type="checkbox" id="devmodelocal" name="devmodelocal" value="true" ${devmodelocal ? 'checked' : ''}/>
-        <label for="devmodelocal">Enable local development mode?</label><br/>
-        <p>(For testing purposes: this will reroute requests from the server to the local dev environment)</p><br/>
-        <input type="submit" value="Submit"/>
-      </form>
-      ${req.method === 'POST' && `<i>Form Submission Received at ${Date.now().toDateString()}</i>`}
-    </div>  
+    <h1>Welcome! To Izzy's Funny Monkey</h1>
+    <h2>Developer Dashboard</h2>
+    <h3>(If you're not Izzy you probably don't wanna touch these settings)</h3>
+    <br/>
+    <strong>Enable local development mode?</strong><br/>
+    <p>(For testing purposes: this will reroute requests from the server to the local dev environment)</p><br/>
+    <form name="config" id='config' action='/' method='POST'>
+      <label name='devmode-label' for="devmode">Development Mode: </label>
+      <select name="devmode" id="devmode" required>
+        <option value="local" ${devmodelocal ? 'selected' : ''}>Local</option>
+        <option value="deployed" ${!devmodelocal ? 'selected' : ''}>Deployed</option>
+      </select>
+      <input name="submit" type="submit" value="Submit"/>
+    </form>
+    ${req.method === 'POST' ? `<i>Form Submission Received at ${currentDateString()}</i>` : ''}
+    ${devmodelocal ? '<p>devmode is now set to local. Refresh for this change to take effect</p>' : ''}
   `
   return res.send(res_body)
 } 
 
 
-// specify options for local development config 
+// endpoints for web config dashboard
 app.get('/', homepage);
-app.post('/', homepage)
+app.post('/', 
+  (req, res, next) => {
+    if (!req.body) return res.sendStatus(400); 
+    if (req.body.devmode === 'local') devmodelocal = true;
+    else if (req.body.devmode === 'deployed') devmodelocal = false;
+    else return res.sendStatus(400); 
+    next()
+  },
+  homepage)
 
 /**
  * Webhook events endpoint

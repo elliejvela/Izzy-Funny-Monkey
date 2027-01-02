@@ -1,9 +1,11 @@
 import 'dotenv/config';
 import {put, get} from '@vercel/blob'
-import { json } from 'express';
-// import { NextResponse } from 'next/server';
  
 const myStorageFile = "myStupidStorage.json"
+
+export function currentDateString() {
+  return Date(Date.now()).toString()
+}
 
 export async function DiscordRequest(endpoint, options) {
   // append endpoint to root API URL
