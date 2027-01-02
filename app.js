@@ -8,7 +8,7 @@ import {
   verifyKeyMiddleware,
   verifyWebhookEventMiddleware,
 } from 'discord-interactions';
-import {myStorageRead, myStorageWrite, DiscordRequest, currentDateString } from './utils.js';
+import {myStorageRead, myStorageWrite, DiscordRequest, currentDateString, sendBotErr, sendBotMsg } from './utils.js';
 
 // Create an express app
 const app = express();
@@ -88,18 +88,7 @@ app.post('/interactions', verifyKeyMiddleware(process.env.PUBLIC_KEY), async fun
     const { name } = data;
 
     if (name === 'test') {
-      return res.send({
-          type: InteractionResponseType.CHANNEL_MESSAGE_WITH_SOURCE,
-          data: {
-            flags: InteractionResponseFlags.IS_COMPONENTS_V2,
-            components: [
-              {
-                type: MessageComponentTypes.TEXT_DISPLAY,
-                content: `Hello World!`
-              }
-            ]
-          },
-        });
+      return sendBotMsg(res, `Hello World!`)
     }
 
     // enter the pfp flow
@@ -107,18 +96,7 @@ app.post('/interactions', verifyKeyMiddleware(process.env.PUBLIC_KEY), async fun
       
       // send error message if guild does not exist in database
       if (!stored_data[guild_id]) {
-        return res.send({
-          type: InteractionResponseType.CHANNEL_MESSAGE_WITH_SOURCE,
-          data: {
-            flags: InteractionResponseFlags.IS_COMPONENTS_V2,
-            components: [
-              {
-                type: MessageComponentTypes.TEXT_DISPLAY,
-                content: `ERROR: Problem accessing application database. Please try again later. Contact Izzy if this issue persists.`
-              }
-            ]
-          },
-        });
+        return sendBotErr(res, `ERROR: Problem accessing application database.`)
       }
 
       let pfp_channel = stored_data[guild_id].pfp_channel;
@@ -133,66 +111,22 @@ app.post('/interactions', verifyKeyMiddleware(process.env.PUBLIC_KEY), async fun
           myStorageWrite(stored_data);
           console.log("pfp channel set to channel w id = " + pfp_channel)
 
-          return res.send({
-            type: InteractionResponseType.CHANNEL_MESSAGE_WITH_SOURCE,
-            data: {
-              flags: InteractionResponseFlags.IS_COMPONENTS_V2,
-              components: [
-                {
-                  type: MessageComponentTypes.TEXT_DISPLAY,
-                  content: `<@${usr_id}> set the pfp channel to <#${pfp_channel}>`
-                }
-              ]
-            },
-          });
+          return sendBotMsg(res, `<@${usr_id}> set the pfp channel to <#${pfp_channel}>`)
         } else {
-          return res.send({
-            type: InteractionResponseType.CHANNEL_MESSAGE_WITH_SOURCE,
-            data: {
-              flags: InteractionResponseFlags.IS_COMPONENTS_V2 | InteractionResponseFlags.EPHEMERAL,
-              components: [
-                {
-                  type: MessageComponentTypes.TEXT_DISPLAY,
-                  content: `You do not have permission to set the pfp channel. Contact a mod if you believe this is a mistake.`
-                }
-              ]
-            },
-          });
+          return sendBotErr(res, 'ERROR: You do not have permission to set the pfp channel')
         }
       }
 
       if (subcommand.name === 'mama'){
         // check if user has permission to edit mama list
         if(stored_data[guild_id].mamas.indexOf(usr_id) < 0){
-          return res.send({
-            type: InteractionResponseType.CHANNEL_MESSAGE_WITH_SOURCE,
-            data: {
-              flags: InteractionResponseFlags.IS_COMPONENTS_V2 | InteractionResponseFlags.EPHEMERAL,
-              components: [
-                {
-                  type: MessageComponentTypes.TEXT_DISPLAY,
-                  content: `You do not have permission to view or edit the mama list. Contact a mod if you believe this is a mistake.`
-                }
-              ]
-            },
-          });
+          return sendBotErr(res, 'ERROR: You do not have permission to view or edit the mama list')
         }
 
         const bottom_command = subcommand.options[0];
         if(bottom_command.name === 'list'){
           const stringified_mama_list = stored_data[guild_id].mamas.map((x) => {return `<@${x}>`}).toString()
-          return res.send({
-              type: InteractionResponseType.CHANNEL_MESSAGE_WITH_SOURCE,
-              data: {
-                flags: InteractionResponseFlags.IS_COMPONENTS_V2 | InteractionResponseFlags.EPHEMERAL,
-                components: [
-                  {
-                    type: MessageComponentTypes.TEXT_DISPLAY,
-                    content: `Current mamas are: ${stringified_mama_list}`
-                  }
-                ]
-              },
-            });
+          return sendBotMsg(res, `Current mamas are: ${stringified_mama_list}`)
         }
 
         if (bottom_command.name === 'add') {
@@ -200,34 +134,12 @@ app.post('/interactions', verifyKeyMiddleware(process.env.PUBLIC_KEY), async fun
 
           // check if user is already in the mama list
           if(stored_data[guild_id].mamas.indexOf(new_mama_id) >= 0){
-            return res.send({
-              type: InteractionResponseType.CHANNEL_MESSAGE_WITH_SOURCE,
-              data: {
-                flags: InteractionResponseFlags.IS_COMPONENTS_V2 | InteractionResponseFlags.EPHEMERAL,
-                components: [
-                  {
-                    type: MessageComponentTypes.TEXT_DISPLAY,
-                    content: `ERROR: <@${new_mama_id}> is already a mama.`
-                  }
-                ]
-              },
-            });
+            return sendBotMsg(res, `ERROR: <@${new_mama_id}> is already a mama.`)
           }
 
           stored_data[guild_id].mamas.push(new_mama_id);
           myStorageWrite(stored_data)
-          return res.send({
-            type: InteractionResponseType.CHANNEL_MESSAGE_WITH_SOURCE,
-            data: {
-              flags: InteractionResponseFlags.IS_COMPONENTS_V2 | InteractionResponseFlags.EPHEMERAL,
-              components: [
-                {
-                  type: MessageComponentTypes.TEXT_DISPLAY,
-                  content: `Congratulations! <@${new_mama_id}> is now a mama.`
-                }
-              ]
-            },
-          });
+          return sendBotMsg(res, `Congratulations! <@${new_mama_id}> is now a mama.`)
         }
 
         if(bottom_command.name === 'remove') {
@@ -235,68 +147,24 @@ app.post('/interactions', verifyKeyMiddleware(process.env.PUBLIC_KEY), async fun
 
           //check if a user is trying to un-mama themself
           if(mama_to_remove === usr_id){
-            return res.send({
-              type: InteractionResponseType.CHANNEL_MESSAGE_WITH_SOURCE,
-              data: {
-                flags: InteractionResponseFlags.IS_COMPONENTS_V2 | InteractionResponseFlags.EPHEMERAL,
-                components: [
-                  {
-                    type: MessageComponentTypes.TEXT_DISPLAY,
-                    content: `ERROR: You cannot un-mama yourself`
-                  }
-                ]
-              },
-            });
+            return sendBotErr(res,  `ERROR: You cannot un-mama yourself`)
           }
 
           // check if mama_to_remove is a mama at all
           if(stored_data[guild_id].mamas.indexOf(mama_to_remove) < 0){
-            return res.send({
-              type: InteractionResponseType.CHANNEL_MESSAGE_WITH_SOURCE,
-              data: {
-                flags: InteractionResponseFlags.IS_COMPONENTS_V2 | InteractionResponseFlags.EPHEMERAL,
-                components: [
-                  {
-                    type: MessageComponentTypes.TEXT_DISPLAY,
-                    content: `ERROR: <@${mama_to_remove}> is not a mama.`
-                  }
-                ]
-              },
-            });
+            return sendBotErr(res, `ERROR: <@${mama_to_remove}> is not a mama.`)
           }
 
           // check if removing a mama would render the mama list empty
           if(stored_data[guild_id].mamas.length <= 1){
-            return res.send({
-              type: InteractionResponseType.CHANNEL_MESSAGE_WITH_SOURCE,
-              data: {
-                flags: InteractionResponseFlags.IS_COMPONENTS_V2 | InteractionResponseFlags.EPHEMERAL,
-                components: [
-                  {
-                    type: MessageComponentTypes.TEXT_DISPLAY,
-                    content: `ERROR: Removing any more mamas would empty the mama list. You must have at least one designated mama to manage application permissions.`
-                  }
-                ]
-              },
-            });
+            return sendBotErr(res, `ERROR: Removing any more mamas would empty the mama list. You must have at least one designated mama to manage application permissions.`)
           }
 
           // create a copy of the mama list, filtering out the requested mama_to_remove
           const new_mama_list = stored_data[guild_id].mamas.filter(function(el) { return el != mama_to_remove; }); 
           stored_data[guild_id].mamas = new_mama_list
           myStorageWrite(stored_data)
-          return res.send({
-            type: InteractionResponseType.CHANNEL_MESSAGE_WITH_SOURCE,
-            data: {
-              flags: InteractionResponseFlags.IS_COMPONENTS_V2 | InteractionResponseFlags.EPHEMERAL,
-              components: [
-                {
-                  type: MessageComponentTypes.TEXT_DISPLAY,
-                  content: `Congratulations! <@${mama_to_remove}> is no longer a mama.`
-                }
-              ]
-            },
-          }); 
+          return sendBotMsg(res, `Congratulations! <@${mama_to_remove}> is no longer a mama.`)
         }
 
         console.log(bottom_command); 
@@ -306,36 +174,16 @@ app.post('/interactions', verifyKeyMiddleware(process.env.PUBLIC_KEY), async fun
 
         // if no pfp channel has been set, send an error message to the user)
         if(!pfp_channel) {
-          return res.send({
-            type: InteractionResponseType.CHANNEL_MESSAGE_WITH_SOURCE,
-            data: {
-              flags: InteractionResponseFlags.IS_COMPONENTS_V2 | InteractionResponseFlags.EPHEMERAL,
-              components: [
-                {
-                  type: MessageComponentTypes.TEXT_DISPLAY,
-                  content: `ERROR: No PFP channel has been set. Try setting one with /pfp set-channel.`
-                }
-              ]
-            },
-          });
+          return sendBotErr(res,  `ERROR: No PFP channel has been set. Try setting one with /pfp set-channel.`)
         }
         
         // check if the timeout period has passed
         const timeout_end = stored_data[guild_id].timeout[usr_id]
         const timeout_remaining = timeout_end && (timeout_end - Date.now())
         if (timeout_remaining > 0){
-          return res.send({
-            type: InteractionResponseType.CHANNEL_MESSAGE_WITH_SOURCE,
-            data: {
-              flags: InteractionResponseFlags.IS_COMPONENTS_V2 | InteractionResponseFlags.EPHEMERAL,
-              components: [
-                {
-                  type: MessageComponentTypes.TEXT_DISPLAY,
-                  content: `ERROR: You may only roll a pfp once every 3 minutes. Please try again in ${Math.floor(timeout_remaining / 60000)}m ${Math.floor(timeout_remaining / 1000) % 60}s`
-                }
-              ]
-            },
-          });
+          return sendBotErr(res, 
+            `ERROR: You may only roll a pfp once every 3 minutes. ${Math.floor(timeout_remaining / 60000)}m ${Math.floor(timeout_remaining / 1000) % 60}s Remaining`
+          )
         }
 
         // send an initial ack before starting a lengthy operation
@@ -367,6 +215,7 @@ app.post('/interactions', verifyKeyMiddleware(process.env.PUBLIC_KEY), async fun
         } catch (err) {
           console.log(err)
           console.error('Error retrieving pfp channel data')
+          return sendBotErr(res, 'ERROR: Problem retrieving pfp channel data.')
         }
 
         // pick a random message
@@ -394,6 +243,7 @@ app.post('/interactions', verifyKeyMiddleware(process.env.PUBLIC_KEY), async fun
           myStorageWrite(stored_data);
         } catch (err) {
           console.error("Error patching deferred message", err)
+          return sendBotErr(res, "ERROR: problem patching deferral.")
         }
         return;
       }

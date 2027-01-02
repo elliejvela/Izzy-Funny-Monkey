@@ -90,6 +90,6 @@ const TEST_COMMAND = {
   type: 1
 }
 
-const ALL_COMMANDS = [PFP_COMMAND];
+const ALL_COMMANDS = [PFP_COMMAND, TEST_COMMAND];
 
 InstallGlobalCommands(process.env.APP_ID, ALL_COMMANDS);

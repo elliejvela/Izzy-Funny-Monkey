@@ -1,5 +1,6 @@
 import 'dotenv/config';
 import {put, get} from '@vercel/blob'
+import { InteractionResponseFlags, InteractionResponseType, MessageComponentTypes } from 'discord-interactions';
  
 const myStorageFile = "myStupidStorage.json"
 
@@ -95,4 +96,38 @@ export async function myStorageWrite(data) {
     console.log(err)
     console.error("Error writing to storage");
   }
+}
+
+export function sendBotErr(res, msg) {
+  return res.send({
+    type: InteractionResponseType.CHANNEL_MESSAGE_WITH_SOURCE,
+    data: {
+      flags: InteractionResponseFlags.IS_COMPONENTS_V2 | InteractionResponseFlags.EPHEMERAL,
+      components: [
+        {
+          type: MessageComponentTypes.TEXT_DISPLAY,
+          content: msg
+        },
+        {
+          type: MessageComponentTypes.TEXT_DISPLAY,
+          content: 'Please try again later. If this problem persists, contact Izzy.'
+        }
+      ]
+    },
+  });
+}
+
+export function sendBotMsg(res, msg) {
+  return res.send({
+    type: InteractionResponseType.CHANNEL_MESSAGE_WITH_SOURCE,
+    data: {
+      flags: InteractionResponseFlags.IS_COMPONENTS_V2 | InteractionResponseFlags.EPHEMERAL,
+      components: [
+        {
+          type: MessageComponentTypes.TEXT_DISPLAY,
+          content: msg
+        },
+      ]
+    },
+  });
 }
